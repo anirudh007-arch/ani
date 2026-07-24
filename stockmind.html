@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockMind AI — Institutional-Grade Stock Research for Everyone</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.19/index.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+* { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+:root {
+  --primary: #0f172a;
+  --accent: #d4a843;
+  --accent-light: #f0d78c;
+  --blue: #1e3a5f;
+  --blue-light: #2563eb;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+}
+body { background: var(--gray-50); color: var(--gray-800); overflow-x: hidden; }
+
+@keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideInLeft { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideInRight { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.5; } }
+@keyframes shimmer { 0%{ background-position:-200% 0; } 100%{ background-position:200% 0; } }
+@keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+@keyframes scaleIn { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+@keyframes bounceIn { 0%{ opacity:0; transform:scale(0.3); } 50%{ transform:scale(1.05); } 70%{ transform:scale(0.9); } 100%{ opacity:1; transform:scale(1); } }
+@keyframes gradient-shift { 0%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } 100%{ background-position:0% 50%; } }
+@keyframes bounce { 0%,80%,100%{ transform:translateY(0); } 40%{ transform:translateY(-12px); } }
+
+.animate-fade-up { animation: fadeInUp 0.6s ease-out both; }
+.animate-fade-down { animation: fadeInDown 0.6s ease-out both; }
+.animate-fade { animation: fadeIn 0.5s ease-out both; }
+.animate-slide-left { animation: slideInLeft 0.6s ease-out both; }
+.animate-slide-right { animation: slideInRight 0.6s ease-out both; }
+.animate-scale { animation: scaleIn 0.4s ease-out both; }
+.animate-bounce-in { animation: bounceIn 0.6s ease-out both; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-pulse-slow { animation: pulse 2s ease-in-out infinite; }
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+
+.reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.4,0,0.2,1); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+::-webkit-scrollbar { width:8px; }
+::-webkit-scrollbar-track { background:var(--gray-100); }
+::-webkit-scrollbar-thumb { background:var(--gray-400); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:var(--gray-500); }
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent) 0%, #f0d78c 50%, var(--accent-light) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.glass {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #c49530 100%);
+  color: var(--gray-900);
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(212,168,67,0.3);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-outline {
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.btn-outline:hover {
+  background: var(--accent);
+  color: var(--gray-900);
+  transform: translateY(-2px);
+}
+
+.btn-dark {
+  background: var(--gray-900);
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+.btn-dark:hover {
+  background: var(--gray-800);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(15,23,42,0.3);
+}
+
+.chart-range-btn {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--gray-200);
+  background: white;
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.chart-range-btn:hover { border-color: var(--accent); color: var(--accent); }
+.chart-range-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+.card-hover { transition: all 0.4s cubic-bezier(0.4,0,0.2,1); }
+.card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+
+.input-styled {
+  background: white;
+  border: 2px solid var(--gray-200);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  outline: none;
+  width: 100%;
+}
+.input-styled:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(212,168,67,0.15);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease;
+}
+.modal-overlay.is-hidden {
+  display: none !important;
+}
+.modal-content {
+  background: white;
+  border-radius: 1.5rem;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: scaleIn 0.3s ease;
+}
+
+.report-tab {
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+.report-tab:hover { color: var(--gray-700); }
+.report-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.rating-buy { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.rating-hold { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.rating-sell { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+.rating-notrade { background: linear-gradient(135deg, #6b7280, #4b5563); color: white; }
+
+.confidence-bar { height: 8px; border-radius: 4px; background: var(--gray-200); overflow: hidden; }
+.confidence-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+.learning-card {
+  border: 1px solid var(--gray-200);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+.learning-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 30px rgba(212,168,67,0.1);
+  transform: translateY(-4px);
+}
+
+.pricing-card {
+  border: 2px solid var(--gray-200);
+  border-radius: 1.5rem;
+  padding: 2.5rem;
+  transition: all 0.4s ease;
+  background: white;
+  position: relative;
+}
+.pricing-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+.pricing-card.featured { border-color: var(--accent); box-shadow: 0 10px 40px rgba(212,168,67,0.15); }
+.pricing-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--accent), #c49530);
+  color: var(--gray-900);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.375rem 1.25rem;
+  border-radius: 2rem;
+  letter-spacing: 0.05em;
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  color: white;
+  font-weight: 500;
+  z-index: 2000;
+  animation: slideInRight 0.4s ease;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 400px;
+}
+.toast-success { background: linear-gradient(135deg, #10b981, #059669); }
+.toast-error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.toast-info { background: linear-gradient(135deg, var(--blue-light), #1d4ed8); }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 0.5rem; }
+.hamburger span { width: 24px; height: 2px; background: var(--gray-800); transition: all 0.3s ease; border-radius: 2px; }
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+.mobile-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: white;
+  z-index: 999;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+  padding: 5rem 2rem 2rem;
+}
+.mobile-nav.open { transform: translateX(0); }
+
+.report-section-card {
+  border-left: 4px solid var(--accent);
+  background: white;
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: 0.75rem;
+  margin-top: 4px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  display: none;
+}
+.autocomplete-dropdown.show { display: block; }
+.autocomplete-item {
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.autocomplete-item:hover, .autocomplete-item.highlighted { background: var(--gray-50); }
+.autocomplete-item .ticker { font-weight: 700; color: var(--gray-800); }
+.autocomplete-item .name { color: var(--gray-500); font-size: 0.875rem; }
+
+.section-dark { background: linear-gradient(135deg, var(--gray-900) 0%, var(--blue) 100%); }
+.section-light { background: var(--gray-50); }
+
+.loading-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 0 4px;
+  animation: bounce 1.4s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+.mini-chart { display: flex; align-items: flex-end; gap: 2px; height: 40px; }
+.mini-chart .bar { width: 4px; border-radius: 2px; transition: height 0.3s ease; }
+
+a, button, input, select, textarea { transition: all 0.2s ease; }
+
+#particles-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.progress-ring { transform: rotate(-90deg); }
+.progress-ring circle { transition: stroke-dashoffset 0.5s ease; }
+
+.modal-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all 0.2s ease;
+  position: relative;
+  z-index: 10;
+}
+.modal-close-btn:hover {
+  background: var(--gray-100);
+}
+
+@media (max-width: 768px) {
+  .hamburger { display: flex; }
+  .desktop-nav { display: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background: transparent;">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), #c49530);">
+          <i class="fas fa-brain text-white text-lg"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold" style="color: var(--gray-900);">StockMind</span>
+          <span class="text-xs block -mt-1" style="color: var(--accent);">AI Research</span>
+        </div>
+      </a>
+      <div class="desktop-nav hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm font-medium hover:text-yellow-600 transition-colors" style="color: var(--gray-700);">Features</a>
+        <a href="#how-it-works" class="text-sm font-medium hover:text-yellow-600 transition-colors" style="color: var(--gray-700);">How It Works</a>
+        <a href="#learning" class="text-sm font-medium hover:text-yellow-600 transition-colors" style="color: var(--gray-700);">Learning Center</a>
+        <a href="#pricing" class="text-sm font-medium hover:text-yellow-600 transition-colors" style="color: var(--gray-700);">Pricing</a>
+        <button onclick="scrollToResearch()" class="btn-primary text-sm !py-2.5 !px-5">
+          Get Free Report <i class="fas fa-arrow-right ml-2 text-xs"></i>
+        </button>
+      </div>
+      <div class="hamburger md:hidden" onclick="toggleMobileNav()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="mobileNav" class="mobile-nav md:hidden">
+  <a href="#features" onclick="closeMobileNav()" class="text-lg font-medium py-3 border-b border-gray-100">Features</a>
+  <a href="#how-it-works" onclick="closeMobileNav()" class="text-lg font-medium py-3 border-b border-gray-100">How It Works</a>
+  <a href="#learning" onclick="closeMobileNav()" class="text-lg font-medium py-3 border-b border-gray-100">Learning Center</a>
+  <a href="#pricing" onclick="closeMobileNav()" class="text-lg font-medium py-3 border-b border-gray-100">Pricing</a>
+  <button onclick="scrollToResearch(); closeMobileNav();" class="btn-primary mt-6 text-center">Get Free Report</button>
+</div>
+
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);">
+  <canvas id="particles-canvas"></canvas>
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0f172a]"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 w-full">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="animate-fade-up">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6">
+          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+          <span class="text-sm text-gray-300">AI-Powered Institutional Research</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+          Professional Stock Research,<br>
+          <span class="gradient-text">Made Simple</span>
+        </h1>
+        <p class="text-lg text-gray-400 mb-8 max-w-xl leading-relaxed">
+          Get comprehensive, institutional-grade equity analysis delivered to your inbox in minutes. No financial expertise required — just enter a stock and your email.
+        </p>
+
+        <div class="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/10 max-w-xl">
+          <div class="space-y-4">
+            <div class="relative">
+              <div class="flex items-center bg-white rounded-xl overflow-hidden border-2 border-transparent focus-within:border-yellow-400 transition-colors">
+                <div class="pl-4 text-gray-400"><i class="fas fa-search"></i></div>
+                <input id="stockInput" type="text" placeholder="Enter stock name or ticker (e.g., AAPL, Tesla)" class="flex-1 py-3.5 px-3 bg-transparent outline-none text-gray-800 placeholder-gray-400" autocomplete="off" oninput="handleStockInput(this.value)" onkeydown="handleStockKeydown(event)" onfocus="showAutocomplete()" onblur="setTimeout(hideAutocomplete, 200)">
+                <div class="pr-2">
+                  <span id="freeCounter" class="text-xs font-medium px-2 py-1 rounded-full" style="background: rgba(16,185,129,0.2); color: var(--success);">Live data</span>
+                </div>
+              </div>
+              <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+            </div>
+            <input id="emailInput" type="email" placeholder="Your email address (optional)" class="input-styled w-full" onblur="validateEmail(this)">
+            <div id="emailError" class="text-red-400 text-xs mt-1 hidden"><i class="fas fa-exclamation-circle mr-1"></i><span></span></div>
+            <button id="analyzeBtn" onclick="startAnalysis()" class="btn-primary w-full text-center text-lg !py-4">
+              <span id="analyzeBtnText">Generate Research Report</span>
+              <div id="analyzeBtnLoading" class="hidden">
+                <div class="loading-dots flex justify-center"><span></span><span></span><span></span></div>
+              </div>
+            </button>
+          </div>
+          <p class="text-xs text-gray-400 mt-3 text-center"><i class="fas fa-lock mr-1"></i>Your data is secure. No spam, unsubscribe anytime.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 mt-8">
+          <div class="flex items-center gap-2 text-gray-400 text-sm">
+            <i class="fas fa-check-circle text-green-400"></i> No credit card required
+          </div>
+          <div class="flex items-center gap-2 text-gray-400 text-sm">
+            <i class="fas fa-check-circle text-green-400"></i> Instant delivery
+          </div>
+          <div class="flex items-center gap-2 text-gray-400 text-sm">
+            <i class="fas fa-check-circle text-green-400"></i> Unbiased AI analysis
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden lg:block animate-fade-up delay-300">
+        <div class="relative">
+          <div class="glass rounded-2xl p-8 animate-float">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <p class="text-gray-400 text-sm">Overall Rating</p>
+                <span class="text-3xl font-bold text-white">BUY</span>
+              </div>
+              <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <span class="text-white font-bold text-xl">78</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Fundamentals</span>
+                <span class="text-green-400 font-medium">Strong</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-green-400 h-2 rounded-full" style="width: 82%;"></div>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Valuation</span>
+                <span class="text-yellow-400 font-medium">Fair</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-yellow-400 h-2 rounded-full" style="width: 65%;"></div>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-400">Risk Level</span>
+                <span class="text-blue-400 font-medium">Moderate</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-blue-400 h-2 rounded-full" style="width: 55%;"></div>
+              </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10">
+              <div class="flex items-center gap-3">
+                <div class="mini-chart" id="heroMiniChart"></div>
+                <div>
+                  <p class="text-green-400 font-bold text-lg">+24.6%</p>
+                  <p class="text-gray-500 text-xs">12-month target</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -top-4 -right-4 glass rounded-xl p-3 animate-bounce-in delay-500">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center"><i class="fas fa-arrow-trend-up text-green-400 text-sm"></i></div>
+              <span class="text-white text-sm font-medium">Revenue +18%</span>
+            </div>
+          </div>
+          <div class="absolute -bottom-4 -left-4 glass rounded-xl p-3 animate-bounce-in delay-600">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center"><i class="fas fa-brain text-blue-400 text-sm"></i></div>
+              <span class="text-white text-sm font-medium">AI Score: 87/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+    <a href="#features" class="text-gray-400 hover:text-white transition-colors">
+      <i class="fas fa-chevron-down text-xl"></i>
+    </a>
+  </div>
+</section>
+
+<section id="features" class="py-24 section-light">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-sm font-semibold uppercase tracking-wider" style="color: var(--accent);">Why StockMind AI</span>
+      <h2 class="text-3xl sm:text-4xl font-bold mt-3 mb-4" style="color: var(--gray-900);">Institutional-Grade Research,<br>Simplified for Everyone</h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color: var(--gray-500);">Our AI analyzes thousands of data points to deliver comprehensive equity research that was once only available to Wall Street professionals.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.05));">
+          <i class="fas fa-brain text-2xl" style="color: var(--accent);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">AI-Powered Analysis</h3>
+        <p class="text-gray-500 leading-relaxed">Advanced AI engine processes financial statements, market data, news sentiment, and macroeconomic indicators to produce institutional-quality reports.</p>
+      </div>
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal delay-100">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.05));">
+          <i class="fas fa-bolt text-2xl" style="color: var(--blue-light);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">Instant Delivery</h3>
+        <p class="text-gray-500 leading-relaxed">Complete research reports generated in minutes and delivered directly to your email. No waiting for quarterly reports or analyst updates.</p>
+      </div>
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal delay-200">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));">
+          <i class="fas fa-graduation-cap text-2xl" style="color: var(--success);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">Beginner Friendly</h3>
+        <p class="text-gray-500 leading-relaxed">Every report is written in clear, accessible language. Our Learning Center explains financial concepts so anyone can understand the analysis.</p>
+      </div>
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal delay-100">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(168,85,247,0.05));">
+          <i class="fas fa-chart-pie text-2xl" style="color: #a855f7;"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">Comprehensive Reports</h3>
+        <p class="text-gray-500 leading-relaxed">From fundamentals and valuation to technical analysis and risk assessment — every report covers 15+ critical dimensions of stock analysis.</p>
+      </div>
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal delay-200">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.05));">
+          <i class="fas fa-shield-halved text-2xl" style="color: var(--danger);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">Risk Analysis</h3>
+        <p class="text-gray-500 leading-relaxed">Identify potential risks and red flags before investing. Our AI evaluates financial health, market risks, and company-specific vulnerabilities.</p>
+      </div>
+      <div class="card-hover bg-white rounded-2xl p-8 border border-gray-100 reveal delay-300">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));">
+          <i class="fas fa-bullseye text-2xl" style="color: var(--warning);"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-3" style="color: var(--gray-900);">Clear Ratings</h3>
+        <p class="text-gray-500 leading-relaxed">Get a definitive Buy, Hold, Sell, or No Trade rating with a confidence score and suggested time horizon — making decisions straightforward.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="py-24 section-dark relative overflow-hidden">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-sm font-semibold uppercase tracking-wider" style="color: var(--accent);">Simple Process</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mt-3 mb-4">Three Steps to Smarter Investing</h2>
+      <p class="text-lg max-w-2xl mx-auto text-gray-400">From ticker to comprehensive research report in under 5 minutes.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8 relative">
+      <div class="hidden md:block absolute top-24 left-1/6 right-1/6 h-0.5" style="background: linear-gradient(90deg, transparent, var(--accent), transparent);"></div>
+      <div class="text-center reveal">
+        <div class="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center relative" style="background: linear-gradient(135deg, var(--accent), #c49530);">
+          <i class="fas fa-search text-3xl text-white"></i>
+          <div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center text-sm font-bold" style="color: var(--gray-900);">1</div>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Enter a Stock</h3>
+        <p class="text-gray-400 leading-relaxed">Type the company name or ticker symbol. Our AI recognizes thousands of publicly traded companies worldwide.</p>
+      </div>
+      <div class="text-center reveal delay-200">
+        <div class="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center relative" style="background: linear-gradient(135deg, var(--blue-light), #1d4ed8);">
+          <i class="fas fa-brain text-3xl text-white"></i>
+          <div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center text-sm font-bold" style="color: var(--gray-900);">2</div>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">AI Analyzes</h3>
+        <p class="text-gray-400 leading-relaxed">Our institutional-grade AI engine processes financials, market data, sentiment, and macroeconomic factors automatically.</p>
+      </div>
+      <div class="text-center reveal delay-300">
+        <div class="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center relative" style="background: linear-gradient(135deg, var(--success), #059669);">
+          <i class="fas fa-envelope-open-text text-3xl text-white"></i>
+          <div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center text-sm font-bold" style="color: var(--gray-900);">3</div>
+        </div>
+        <h3 class="text-xl font-bold text-white mb-3">Get Your Report</h3>
+        <p class="text-gray-400 leading-relaxed">Receive a professionally formatted research report via email with clear ratings, analysis, and actionable insights.</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-20 pt-12 border-t border-white/10">
+      <div class="text-center reveal">
+        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">50K+</div>
+        <p class="text-gray-400 text-sm">Reports Generated</p>
+      </div>
+      <div class="text-center reveal delay-100">
+        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">2000+</div>
+        <p class="text-gray-400 text-sm">Stocks Covered</p>
+      </div>
+      <div class="text-center reveal delay-200">
+        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">&lt;5min</div>
+        <p class="text-gray-400 text-sm">Average Delivery</p>
+      </div>
+      <div class="text-center reveal delay-300">
+        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">94%</div>
+        <p class="text-gray-400 text-sm">User Satisfaction</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-24 section-light">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+        <span class="text-sm font-semibold uppercase tracking-wider" style="color: var(--accent);">Sample Report</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-3 mb-4" style="color: var(--gray-900);">See What You'll Receive</h2>
+        <p class="text-lg mb-8" style="color: var(--gray-500);">Every report includes comprehensive analysis across 15+ dimensions, written in clear language anyone can understand.</p>
+        <div class="space-y-4">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(16,185,129,0.1);"><i class="fas fa-check text-green-500"></i></div>
+            <div><h4 class="font-semibold" style="color: var(--gray-900);">Executive Summary</h4><p class="text-sm text-gray-500">Quick overview of the investment opportunity</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(16,185,129,0.1);"><i class="fas fa-check text-green-500"></i></div>
+            <div><h4 class="font-semibold" style="color: var(--gray-900);">Financial Analysis</h4><p class="text-sm text-gray-500">Deep dive into revenue, margins, and growth trends</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(16,185,129,0.1);"><i class="fas fa-check text-green-500"></i></div>
+            <div><h4 class="font-semibold" style="color: var(--gray-900);">Valuation & Technical Analysis</h4><p class="text-sm text-gray-500">Fair value estimates and chart-based insights</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(16,185,129,0.1);"><i class="fas fa-check text-green-500"></i></div>
+            <div><h4 class="font-semibold" style="color: var(--gray-900);">Bull vs Bear Case</h4><p class="text-sm text-gray-500">Balanced view of upside potential and downside risks</p></div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background: rgba(16,185,129,0.1);"><i class="fas fa-check text-green-500"></i></div>
+            <div><h4 class="font-semibold" style="color: var(--gray-900);">Final Rating & Confidence Score</h4><p class="text-sm text-gray-500">Clear Buy/Hold/Sell recommendation with confidence level</p></div>
+          </div>
+        </div>
+        <button onclick="scrollToResearch()" class="btn-primary mt-8">Get Your Free Report <i class="fas fa-arrow-right ml-2"></i></button>
+      </div>
+      <div class="reveal delay-200">
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100">
+          <div class="p-6 border-b border-gray-100" style="background: linear-gradient(135deg, var(--gray-900), var(--blue));">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center"><span class="text-white font-bold text-lg">AAPL</span></div>
+                <div><h3 class="text-white font-bold">Apple Inc.</h3><p class="text-gray-400 text-sm">NASDAQ • Consumer Electronics</p></div>
+              </div>
+              <div class="px-4 py-2 rounded-lg rating-buy"><span class="font-bold text-sm">BUY</span></div>
+            </div>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="grid grid-cols-3 gap-4">
+              <div class="text-center p-3 rounded-xl" style="background: var(--gray-50);"><p class="text-xs text-gray-500 mb-1">Confidence</p><p class="text-xl font-bold" style="color: var(--gray-900);">78%</p></div>
+              <div class="text-center p-3 rounded-xl" style="background: var(--gray-50);"><p class="text-xs text-gray-500 mb-1">Time Horizon</p><p class="text-xl font-bold" style="color: var(--gray-900);">12M</p></div>
+              <div class="text-center p-3 rounded-xl" style="background: var(--gray-50);"><p class="text-xs text-gray-500 mb-1">P/E Ratio</p><p class="text-xl font-bold" style="color: var(--gray-900);">28.5</p></div>
+            </div>
+            <div class="p-4 rounded-xl" style="background: linear-gradient(135deg, rgba(212,168,67,0.05), rgba(212,168,67,0.02)); border: 1px solid rgba(212,168,67,0.1);">
+              <p class="text-sm font-semibold mb-2" style="color: var(--gray-900);"><i class="fas fa-lightbulb mr-2" style="color: var(--accent);"></i>Key Insight</p>
+              <p class="text-sm text-gray-600">Strong ecosystem moat, growing services revenue, and consistent buyback program support long-term upside.</p>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-500">Risk Level</span>
+              <div class="flex gap-1">
+                <div class="w-8 h-2 rounded-full bg-green-400"></div>
+                <div class="w-8 h-2 rounded-full bg-green-400"></div>
+                <div class="w-8 h-2 rounded-full bg-yellow-400"></div>
+                <div class="w-8 h-2 rounded-full bg-gray-200"></div>
+                <div class="w-8 h-2 rounded-full bg-gray-200"></div>
+              </div>
+              <span class="text-gray-600 font-medium">Moderate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="learning" class="py-24" style="background: white;">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-sm font-semibold uppercase tracking-wider" style="color: var(--accent);">Education</span>
+      <h2 class="text-3xl sm:text-4xl font-bold mt-3 mb-4" style="color: var(--gray-900);">Learning Center</h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color: var(--gray-500);">Investing doesn't have to be confusing. Learn the fundamentals at your own pace with our beginner-friendly guides.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="learningGrid">
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="py-24 section-light">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <span class="text-sm font-semibold uppercase tracking-wider" style="color: var(--accent);">Pricing</span>
+      <h2 class="text-3xl sm:text-4xl font-bold mt-3 mb-4" style="color: var(--gray-900);">Start Free, Upgrade When Ready</h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color: var(--gray-500);">Get two free reports to experience the power of AI-driven research. Then choose the plan that fits your needs.</p>
+    </div>
+    <div class="grid md:grid-cols-2 max-w-4xl mx-auto gap-8">
+      <div class="pricing-card reveal">
+        <div class="mb-6"><h3 class="text-2xl font-bold" style="color: var(--gray-900);">Free</h3><p class="text-gray-500 mt-1">Perfect for getting started</p></div>
+        <div class="mb-8"><span class="text-5xl font-bold" style="color: var(--gray-900);">$0</span><span class="text-gray-500"> / forever</span></div>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">2 free stock reports</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Email delivery</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Basic AI analysis</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Access to Learning Center</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-times-circle text-gray-300"></i><span class="text-gray-400">Unlimited reports</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-times-circle text-gray-300"></i><span class="text-gray-400">Portfolio insights</span></li>
+        </ul>
+        <button onclick="scrollToResearch()" class="btn-outline w-full text-center">Start Free</button>
+      </div>
+      <div class="pricing-card featured reveal delay-200">
+        <div class="mb-6"><h3 class="text-2xl font-bold" style="color: var(--gray-900);">Premium</h3><p class="text-gray-500 mt-1">For serious investors</p></div>
+        <div class="mb-8"><span class="text-5xl font-bold" style="color: var(--gray-900);">$19</span><span class="text-gray-500"> / month</span></div>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600 font-medium">Unlimited stock reports</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Priority email delivery</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600 font-medium">Enhanced AI analysis</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Watchlists (coming soon)</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Historical report archive</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">Portfolio insights (coming soon)</span></li>
+          <li class="flex items-center gap-3"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-600">PDF download</span></li>
+        </ul>
+        <button class="btn-primary w-full text-center">Upgrade to Premium</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-24 section-dark relative overflow-hidden">
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-3xl sm:text-5xl font-bold text-white mb-6 reveal">Ready to Make Smarter<br>Investment Decisions?</h2>
+    <p class="text-lg text-gray-400 mb-10 reveal delay-100">Join thousands of investors who use StockMind AI to research stocks with confidence. Your first two reports are completely free.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center reveal delay-200">
+      <button onclick="scrollToResearch()" class="btn-primary text-lg !py-4 !px-8">Get Your Free Report <i class="fas fa-arrow-right ml-2"></i></button>
+      <a href="#learning" class="btn-outline text-lg !py-4 !px-8 !border-white !text-white hover:!bg-white hover:!text-gray-900">Explore Learning Center</a>
+    </div>
+  </div>
+</section>
+
+<footer class="py-16" style="background: var(--gray-900);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <div class="md:col-span-1">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), #c49530);"><i class="fas fa-brain text-white text-lg"></i></div>
+          <div><span class="text-xl font-bold text-white">StockMind</span><span class="text-xs block -mt-1" style="color: var(--accent);">AI Research</span></div>
+        </div>
+        <p class="text-gray-400 text-sm leading-relaxed">Making professional-quality stock analysis accessible to everyone through the power of artificial intelligence.</p>
+        <div class="flex gap-4 mt-6">
+          <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="w-10 h-10 rounded-lg flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-all"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-4">Platform</h4>
+        <ul class="space-y-3">
+          <li><a href="#features" class="text-gray-400 hover:text-white text-sm transition-colors">Features</a></li>
+          <li><a href="#pricing" class="text-gray-400 hover:text-white text-sm transition-colors">Pricing</a></li>
+          <li><a href="#how-it-works" class="text-gray-400 hover:text-white text-sm transition-colors">How It Works</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-4">Resources</h4>
+        <ul class="space-y-3">
+          <li><a href="#learning" class="text-gray-400 hover:text-white text-sm transition-colors">Learning Center</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Blog</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-4">Legal</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white text-sm transition-colors">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-800 pt-8">
+      <div class="bg-gray-800/50 rounded-xl p-6 mb-6">
+        <p class="text-xs text-gray-500 leading-relaxed"><strong class="text-gray-400">⚠️ Important Disclaimer:</strong> StockMind AI provides informational research reports generated by artificial intelligence. This content is for educational and informational purposes only and should not be considered financial advice. All investments carry risk. Always conduct your own research and consult with a qualified financial advisor before making investment decisions.</p>
+      </div>
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-gray-500 text-sm">&copy; 2024 StockMind AI. All rights reserved.</p>
+        <p class="text-gray-600 text-xs">Made with <i class="fas fa-heart text-red-500"></i> for investors everywhere</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="reportModal" class="modal-overlay is-hidden">
+  <div class="modal-content" id="reportModalContent">
+    <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10 rounded-t-2xl">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--gray-900), var(--blue));">
+          <span id="reportTicker" class="text-white font-bold text-lg">AAPL</span>
+        </div>
+        <div>
+          <h3 id="reportTitle" class="text-xl font-bold" style="color: var(--gray-900);">Apple Inc.</h3>
+          <p id="reportSubtitle" class="text-sm text-gray-500">NASDAQ • Technology • Consumer Electronics</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="downloadReport()" class="btn-outline text-sm !py-2 !px-4"><i class="fas fa-download mr-2"></i>PDF</button>
+        <button type="button" id="closeReportBtn" class="modal-close-btn"><i class="fas fa-times text-gray-500 text-lg"></i></button>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-b border-gray-100" style="background: linear-gradient(135deg, rgba(212,168,67,0.05), rgba(212,168,67,0.02));">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="reportRatingBadge" class="px-4 py-2 rounded-lg rating-buy font-bold text-sm">BUY</div>
+          <div>
+            <span class="text-xs text-gray-500">Confidence</span>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="confidence-bar w-32"><div id="reportConfidenceBar" class="confidence-fill" style="width: 78%; background: linear-gradient(90deg, var(--accent), #c49530);"></div></div>
+              <span id="reportConfidence" class="text-sm font-bold" style="color: var(--gray-900);">78%</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-6 text-sm">
+          <div class="text-center"><p class="text-xs text-gray-500">Time Horizon</p><p id="reportTimeHorizon" class="font-bold" style="color: var(--gray-900);">12 Months</p></div>
+          <div class="text-center"><p class="text-xs text-gray-500">Risk Level</p><p id="reportRisk" class="font-bold" style="color: var(--gray-900);">Moderate</p></div>
+          <div class="text-center"><p class="text-xs text-gray-500">Investor Profile</p><p id="reportProfile" class="font-bold" style="color: var(--gray-900);">Growth</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="px-6 border-b border-gray-100 overflow-x-auto">
+      <div class="flex gap-1" id="reportTabs">
+        <div class="report-tab active" data-tab="executive">Executive Summary</div>
+        <div class="report-tab" data-tab="fundamentals">Fundamentals</div>
+        <div class="report-tab" data-tab="valuation">Valuation</div>
+        <div class="report-tab" data-tab="technical">Technical</div>
+        <div class="report-tab" data-tab="risks">Risk Analysis</div>
+        <div class="report-tab" data-tab="thesis">Investment Thesis</div>
+      </div>
+    </div>
+    <div class="p-6" id="reportContent">
+      <div id="tab-executive" class="report-tab-content">
+        <div class="report-section-card" id="priceChartCard">
+          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <h4 class="font-bold text-lg" style="color: var(--gray-900);"><i class="fas fa-chart-area mr-2" style="color: var(--accent);"></i>Price Chart</h4>
+            <div class="flex gap-1" id="chartRangeBtns">
+              <button type="button" class="chart-range-btn" data-range="21">1M</button>
+              <button type="button" class="chart-range-btn" data-range="63">3M</button>
+              <button type="button" class="chart-range-btn" data-range="126">6M</button>
+              <button type="button" class="chart-range-btn active" data-range="0">1Y</button>
+            </div>
+          </div>
+          <div style="position: relative; height: 320px;"><canvas id="priceChartCanvas"></canvas></div>
+        </div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-star mr-2" style="color: var(--accent);"></i>Executive Summary</h4><p id="execSummary" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-building mr-2" style="color: var(--accent);"></i>Company Overview</h4><p id="companyOverview" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-gears mr-2" style="color: var(--accent);"></i>Business Model</h4><p id="businessModel" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-industry mr-2" style="color: var(--accent);"></i>Industry Analysis</h4><p id="industryAnalysis" class="text-gray-600 leading-relaxed"></p></div>
+      </div>
+      <div id="tab-fundamentals" class="report-tab-content" style="display:none;">
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-chart-line mr-2" style="color: var(--accent);"></i>Financial Statement Analysis</h4><div id="financialAnalysis" class="space-y-3"></div></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-calculator mr-2" style="color: var(--accent);"></i>Key Financial Ratios</h4><div id="keyRatios" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-chart-bar mr-2" style="color: var(--accent);"></i>Revenue & Earnings Trend</h4><p id="revenueTrend" class="text-gray-600 leading-relaxed"></p></div>
+      </div>
+      <div id="tab-valuation" class="report-tab-content" style="display:none;">
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-gem mr-2" style="color: var(--accent);"></i>Valuation Metrics</h4><div id="valuationMetrics" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-balance-scale mr-2" style="color: var(--accent);"></i>Fair Value Assessment</h4><p id="fairValue" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-users mr-2" style="color: var(--accent);"></i>Market Sentiment</h4><p id="marketSentiment" class="text-gray-600 leading-relaxed"></p></div>
+      </div>
+      <div id="tab-technical" class="report-tab-content" style="display:none;">
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-chart-area mr-2" style="color: var(--accent);"></i>Technical Analysis</h4><p id="technicalAnalysis" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-arrows-alt-h mr-2" style="color: var(--accent);"></i>Support & Resistance Levels</h4><div id="supportResistance" class="space-y-2"></div></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-wave-square mr-2" style="color: var(--accent);"></i>Key Technical Indicators</h4><div id="techIndicators" class="space-y-3"></div></div>
+      </div>
+      <div id="tab-risks" class="report-tab-content" style="display:none;">
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-shield-halved mr-2" style="color: var(--accent);"></i>Risk Analysis</h4><p id="riskAnalysis" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-globe mr-2" style="color: var(--accent);"></i>Macroeconomic Factors</h4><p id="macroFactors" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-exclamation-triangle mr-2" style="color: var(--accent);"></i>Key Risks</h4><div id="keyRisks" class="space-y-3"></div></div>
+      </div>
+      <div id="tab-thesis" class="report-tab-content" style="display:none;">
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-arrow-up mr-2" style="color: var(--accent);"></i>Bull Case</h4><p id="bullCase" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-arrow-down mr-2" style="color: var(--accent);"></i>Bear Case</h4><p id="bearCase" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-lightbulb mr-2" style="color: var(--accent);"></i>Growth Opportunities</h4><p id="growthOpportunities" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-chess mr-2" style="color: var(--accent);"></i>Competitive Positioning</h4><p id="competitivePosition" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card"><h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-users-line mr-2" style="color: var(--accent);"></i>Institutional Ownership</h4><p id="institutionalOwnership" class="text-gray-600 leading-relaxed"></p></div>
+        <div class="report-section-card" style="background: linear-gradient(135deg, rgba(212,168,67,0.08), rgba(212,168,67,0.02)); border-left-color: var(--accent);">
+          <h4 class="font-bold text-lg mb-3" style="color: var(--gray-900);"><i class="fas fa-flag mr-2" style="color: var(--accent);"></i>Overall Investment Thesis</h4><p id="investmentThesis" class="text-gray-600 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+      <p class="text-xs text-gray-500">Generated by StockMind AI • For informational purposes only</p>
+      <div class="flex gap-2">
+        <button onclick="shareReport()" class="btn-outline text-sm !py-2 !px-4"><i class="fas fa-share mr-2"></i>Share</button>
+        <button onclick="downloadReport()" class="btn-primary text-sm !py-2 !px-4"><i class="fas fa-download mr-2"></i>Download PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="learningModal" class="modal-overlay is-hidden">
+  <div class="modal-content max-w-3xl" id="learningModalContent2">
+    <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10 rounded-t-2xl">
+      <h3 id="learningModalTitle" class="text-xl font-bold" style="color: var(--gray-900);">Learning Center</h3>
+      <button type="button" id="closeLearningBtn" class="modal-close-btn"><i class="fas fa-times text-gray-500 text-lg"></i></button>
+    </div>
+    <div class="p-6" id="learningModalBody"></div>
+  </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-4 right-4 z-[2000] space-y-2"></div>
+
+<div id="loadingOverlay" class="fixed inset-0 z-[1500] items-center justify-center" style="background: rgba(15,23,42,0.9); backdrop-filter: blur(10px); display: none;">
+  <div class="text-center">
+    <div class="relative w-24 h-24 mx-auto mb-8">
+      <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+        <circle id="progressCircle" cx="50" cy="50" r="45" fill="none" stroke="#d4a843" stroke-width="4" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+      </svg>
+      <div class="absolute inset-0 flex items-center justify-center"><i class="fas fa-brain text-2xl" style="color: var(--accent);"></i></div>
+    </div>
+    <h3 class="text-2xl font-bold text-white mb-2" id="loadingTitle">Analyzing Stock</h3>
+    <p class="text-gray-400 mb-6" id="loadingSubtitle">Our AI is processing thousands of data points...</p>
+    <div class="loading-dots flex justify-center"><span></span><span></span><span></span></div>
+    <div class="mt-8 max-w-md mx-auto">
+      <div class="space-y-2">
+        <div class="flex items-center gap-3 text-sm"><i class="fas fa-check-circle text-green-400 opacity-0 transition-opacity" id="step1check"></i><span class="text-gray-400" id="step1text">Fetching financial data...</span></div>
+        <div class="flex items-center gap-3 text-sm"><i class="fas fa-check-circle text-green-400 opacity-0 transition-opacity" id="step2check"></i><span class="text-gray-400" id="step2text">Analyzing market sentiment...</span></div>
+        <div class="flex items-center gap-3 text-sm"><i class="fas fa-check-circle text-green-400 opacity-0 transition-opacity" id="step3check"></i><span class="text-gray-400" id="step3text">Evaluating valuation metrics...</span></div>
+        <div class="flex items-center gap-3 text-sm"><i class="fas fa-check-circle text-green-400 opacity-0 transition-opacity" id="step4check"></i><span class="text-gray-400" id="step4text">Generating research report...</span></div>
+        <div class="flex items-center gap-3 text-sm"><i class="fas fa-check-circle text-green-400 opacity-0 transition-opacity" id="step5check"></i><span class="text-gray-400" id="step5text">Finalizing report...</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STOCK_DATABASE = [
+  { ticker: 'AAPL', name: 'Apple Inc.', sector: 'Technology', exchange: 'NASDAQ', price: 189.84, marketCap: '2.95T' },
+  { ticker: 'MSFT', name: 'Microsoft Corporation', sector: 'Technology', exchange: 'NASDAQ', price: 415.50, marketCap: '3.09T' },
+  { ticker: 'GOOGL', name: 'Alphabet Inc.', sector: 'Technology', exchange: 'NASDAQ', price: 176.50, marketCap: '2.20T' },
+  { ticker: 'AMZN', name: 'Amazon.com Inc.', sector: 'Consumer Cyclical', exchange: 'NASDAQ', price: 186.50, marketCap: '1.93T' },
+  { ticker: 'NVDA', name: 'NVIDIA Corporation', sector: 'Technology', exchange: 'NASDAQ', price: 875.00, marketCap: '2.16T' },
+  { ticker: 'TSLA', name: 'Tesla Inc.', sector: 'Consumer Cyclical', exchange: 'NASDAQ', price: 175.20, marketCap: '557B' },
+  { ticker: 'META', name: 'Meta Platforms Inc.', sector: 'Technology', exchange: 'NASDAQ', price: 505.00, marketCap: '1.29T' },
+  { ticker: 'JPM', name: 'JPMorgan Chase & Co.', sector: 'Financial Services', exchange: 'NYSE', price: 200.00, marketCap: '580B' },
+  { ticker: 'V', name: 'Visa Inc.', sector: 'Financial Services', exchange: 'NYSE', price: 280.00, marketCap: '570B' },
+  { ticker: 'JNJ', name: 'Johnson & Johnson', sector: 'Healthcare', exchange: 'NYSE', price: 155.00, marketCap: '375B' },
+  { ticker: 'WMT', name: 'Walmart Inc.', sector: 'Consumer Defensive', exchange: 'NYSE', price: 170.00, marketCap: '455B' },
+  { ticker: 'PG', name: 'Procter & Gamble Co.', sector: 'Consumer Defensive', exchange: 'NYSE', price: 162.00, marketCap: '380B' },
+  { ticker: 'UNH', name: 'UnitedHealth Group Inc.', sector: 'Healthcare', exchange: 'NYSE', price: 520.00, marketCap: '475B' },
+  { ticker: 'HD', name: 'The Home Depot Inc.', sector: 'Consumer Cyclical', exchange: 'NYSE', price: 370.00, marketCap: '370B' },
+  { ticker: 'MA', name: 'Mastercard Inc.', sector: 'Financial Services', exchange: 'NYSE', price: 460.00, marketCap: '430B' },
+  { ticker: 'DIS', name: 'The Walt Disney Company', sector: 'Communication Services', exchange: 'NYSE', price: 112.00, marketCap: '205B' },
+  { ticker: 'NFLX', name: 'Netflix Inc.', sector: 'Communication Services', exchange: 'NASDAQ', price: 620.00, marketCap: '270B' },
+  { ticker: 'AMD', name: 'Advanced Micro Devices Inc.', sector: 'Technology', exchange: 'NASDAQ', price: 165.00, marketCap: '265B' },
+  { ticker: 'CRM', name: 'Salesforce Inc.', sector: 'Technology', exchange: 'NYSE', price: 300.00, marketCap: '290B' },
+  { ticker: 'COST', name: 'Costco Wholesale Corp.', sector: 'Consumer Defensive', exchange: 'NASDAQ', price: 780.00, marketCap: '345B' },
+  { ticker: 'AVGO', name: 'Broadcom Inc.', sector: 'Technology', exchange: 'NASDAQ', price: 1350.00, marketCap: '620B' },
+  { ticker: 'LLY', name: 'Eli Lilly and Company', sector: 'Healthcare', exchange: 'NYSE', price: 880.00, marketCap: '835B' },
+  { ticker: 'XOM', name: 'Exxon Mobil Corporation', sector: 'Energy', exchange: 'NYSE', price: 105.00, marketCap: '425B' },
+  { ticker: 'ABBV', name: 'AbbVie Inc.', sector: 'Healthcare', exchange: 'NYSE', price: 170.00, marketCap: '300B' }
+];
+
+const LEARNING_CONTENT = [
+  {
+    icon: 'fa-chart-line', color: 'var(--accent)', bgColor: 'rgba(212,168,67,0.15)',
+    title: "What is a Stock?",
+    desc: "Understand the basics of owning shares in a company and how stock markets work.",
+    content: `<div class="space-y-6">
+      <div class="bg-blue-50 rounded-xl p-6 border border-blue-100">
+        <h4 class="font-bold text-lg mb-3 text-blue-900">📚 The Simple Definition</h4>
+        <p class="text-blue-800 leading-relaxed">A stock (also called a "share" or "equity") represents <strong>ownership</strong> in a company. When you buy a stock, you're buying a tiny piece of that company. If the company does well, your piece becomes more valuable. If it does poorly, your piece loses value.</p>
+      </div>
+      <h4 class="font-bold text-lg" style="color: var(--gray-900);">Why Do Companies Issue Stocks?</h4>
+      <p class="text-gray-600 leading-relaxed">Companies issue stocks to raise money. Instead of borrowing from a bank, they sell small pieces of ownership to investors. This money can be used to grow the business, develop new products, or expand to new markets.</p>
+      <h4 class="font-bold text-lg" style="color: var(--gray-900);">How Do Stocks Make Money?</h4>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-green-50 rounded-xl p-5 border border-green-100">
+          <h5 class="font-semibold text-green-900 mb-2">📈 Price Appreciation</h5>
+          <p class="text-green-800 text-sm">Buy a stock at $50, sell it later at $75. You made $25 per share profit.</p>
+        </div>
+        <div class="bg-purple-50 rounded-xl p-5 border border-purple-100">
+          <h5 class="font-semibold text-purple-900 mb-2">💰 Dividends</h5>
+          <p class="text-purple-800 text-sm">Some companies share profits with shareholders by paying regular cash dividends.</p>
+        </div>
+      </div>
+      <div class="bg-yellow-50 rounded-xl p-5 border border-yellow-100">
+        <h5 class="font-semibold text-yellow-900 mb-2">⚡ Key Takeaway</h5>
+        <p class="text-yellow-800 text-sm">Owning stocks means you're a part-owner of a business. Your investment grows when the business grows. But stocks can also lose value, so it's important to research before investing.</p>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-tags', color: 'var(--blue-light)', bgColor: 'rgba(37,99,235,0.15)',
+    title: "Buy, Hold, Sell & No Trade",
+    desc: "What do these ratings mean and how should you interpret them?",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Our AI generates one of four ratings for each stock. Here's what each means:</p>
+      <div class="grid gap-4">
+        <div class="rounded-xl p-5 border-l-4 border-green-500 bg-green-50">
+          <h4 class="font-bold text-green-900 mb-2"><i class="fas fa-arrow-trend-up mr-2"></i>BUY</h4>
+          <p class="text-green-800 text-sm leading-relaxed">The AI believes the stock is likely to increase in value over the suggested time horizon. Consider adding to your portfolio if it aligns with your investment goals.</p>
+        </div>
+        <div class="rounded-xl p-5 border-l-4 border-yellow-500 bg-yellow-50">
+          <h4 class="font-bold text-yellow-900 mb-2"><i class="fas fa-minus mr-2"></i>HOLD</h4>
+          <p class="text-yellow-800 text-sm leading-relaxed">If you already own this stock, keep it. The AI doesn't see enough upside to recommend buying more, but also doesn't see reasons to sell.</p>
+        </div>
+        <div class="rounded-xl p-5 border-l-4 border-red-500 bg-red-50">
+          <h4 class="font-bold text-red-900 mb-2"><i class="fas fa-arrow-trend-down mr-2"></i>SELL</h4>
+          <p class="text-red-800 text-sm leading-relaxed">The AI identifies concerns that could lead to price decline. If you own this stock, consider reducing your position or exiting entirely.</p>
+        </div>
+        <div class="rounded-xl p-5 border-l-4 border-gray-500 bg-gray-50">
+          <h4 class="font-bold text-gray-900 mb-2"><i class="fas fa-ban mr-2"></i>NO TRADE</h4>
+          <p class="text-gray-800 text-sm leading-relaxed">The AI cannot make a clear recommendation. Best to wait for more clarity before making a decision.</p>
+        </div>
+      </div>
+      <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+        <h5 class="font-semibold text-blue-900 mb-2">💡 Remember</h5>
+        <p class="text-blue-800 text-sm">These are AI-generated opinions based on available data, not guaranteed predictions. Always do your own research.</p>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-file-invoice', color: 'var(--success)', bgColor: 'rgba(16,185,129,0.15)',
+    title: "How to Read Your AI Report",
+    desc: "A step-by-step guide to navigating and understanding your research report.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Each report is structured to give you a complete picture of the stock. Here's how to navigate it:</p>
+      <div class="space-y-4">
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">1</div><div><h4 class="font-bold" style="color: var(--gray-900);">Start with the Executive Summary</h4><p class="text-gray-600 text-sm">This gives you a quick overview of the entire analysis in plain English.</p></div></div>
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">2</div><div><h4 class="font-bold" style="color: var(--gray-900);">Check the Rating & Confidence Score</h4><p class="text-gray-600 text-sm">The Buy/Hold/Sell/No Trade rating is your main takeaway. The confidence score (0-100%) tells you how certain the AI is.</p></div></div>
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">3</div><div><h4 class="font-bold" style="color: var(--gray-900);">Review the Fundamentals</h4><p class="text-gray-600 text-sm">This section breaks down the company's financial health — revenue growth, profit margins, debt levels.</p></div></div>
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">4</div><div><h4 class="font-bold" style="color: var(--gray-900);">Understand the Risks</h4><p class="text-gray-600 text-sm">No investment is risk-free. This section identifies potential threats and vulnerabilities.</p></div></div>
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">5</div><div><h4 class="font-bold" style="color: var(--gray-900);">Read the Bull vs Bear Case</h4><p class="text-gray-600 text-sm">This presents both optimistic and pessimistic scenarios for a balanced view.</p></div></div>
+        <div class="flex gap-4"><div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-sm" style="background: var(--accent); color: white;">6</div><div><h4 class="font-bold" style="color: var(--gray-900);">Review the Investment Thesis</h4><p class="text-gray-600 text-sm">The final section ties everything together with a clear recommendation and time horizon.</p></div></div>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-triangle-exclamation', color: 'var(--danger)', bgColor: 'rgba(239,68,68,0.15)',
+    title: "Understanding Risk Levels",
+    desc: "Learn about different risk categories and how they affect your investment decisions.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Every investment carries risk. Our AI evaluates risk across multiple dimensions:</p>
+      <div class="space-y-4">
+        <div class="rounded-xl p-5 border border-green-200 bg-green-50"><h4 class="font-bold text-green-900 mb-2">🟢 Low Risk</h4><p class="text-green-800 text-sm">Established, stable companies with consistent earnings and strong balance sheets. Lower volatility but also lower growth potential.</p></div>
+        <div class="rounded-xl p-5 border border-yellow-200 bg-yellow-50"><h4 class="font-bold text-yellow-900 mb-2">🟡 Moderate Risk</h4><p class="text-yellow-800 text-sm">Companies with solid fundamentals but some uncertainty. Balance of growth potential and stability.</p></div>
+        <div class="rounded-xl p-5 border border-orange-200 bg-orange-50"><h4 class="font-bold text-orange-900 mb-2">🟠 High Risk</h4><p class="text-orange-800 text-sm">Growth companies, small-cap stocks, or companies with volatile earnings. Higher potential returns come with higher chance of loss.</p></div>
+        <div class="rounded-xl p-5 border border-red-200 bg-red-50"><h4 class="font-bold text-red-900 mb-2">🔴 Very High Risk</h4><p class="text-red-800 text-sm">Speculative investments with significant uncertainty. Only suitable for investors who can afford to lose their entire investment.</p></div>
+      </div>
+      <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+        <h5 class="font-semibold text-blue-900 mb-2">💡 Risk Management Tips</h5>
+        <ul class="text-blue-800 text-sm space-y-2">
+          <li>• Never invest more than you can afford to lose</li>
+          <li>• Diversify across different stocks and sectors</li>
+          <li>• Match risk level to your age and financial goals</li>
+          <li>• Consider your time horizon — longer = more risk tolerance</li>
+        </ul>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-percentage', color: '#a855f7', bgColor: 'rgba(168,85,247,0.15)',
+    title: "P/E, EPS, ROE & Key Ratios",
+    desc: "Demystify the most important financial ratios used in stock analysis.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Financial ratios help you evaluate a company's health and value. Here are the most important ones:</p>
+      <div class="space-y-4">
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">P/E Ratio (Price-to-Earnings)</h4>
+          <p class="text-gray-600 text-sm mb-3">Compares the stock price to the company's earnings per share. It tells you how much investors are willing to pay for each dollar of earnings.</p>
+          <div class="bg-gray-50 rounded-lg p-3"><p class="text-sm"><strong>Example:</strong> Stock price = $100, EPS = $5 → P/E = 20. Lower P/E = potentially cheaper.</p></div>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">EPS (Earnings Per Share)</h4>
+          <p class="text-gray-600 text-sm">How much profit the company makes for each share of stock. Rising EPS = growing profits = generally good sign.</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">ROE (Return on Equity)</h4>
+          <p class="text-gray-600 text-sm">Measures how efficiently a company uses shareholders' money to generate profits. Generally 15%+ is considered strong.</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">Debt-to-Equity Ratio</h4>
+          <p class="text-gray-600 text-sm">Compares how much debt a company has vs. shareholder equity. Lower = less debt = generally safer.</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">Free Cash Flow</h4>
+          <p class="text-gray-600 text-sm">Money left over after paying for operations and capital expenditures. Positive free cash flow = company can pay dividends, buy back stock, or reinvest.</p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-chart-area', color: 'var(--warning)', bgColor: 'rgba(245,158,11,0.15)',
+    title: "Basic Technical Analysis",
+    desc: "Learn to read charts, identify trends, and understand technical indicators.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Technical analysis studies price charts and trading patterns to predict future price movements:</p>
+      <div class="space-y-4">
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">📊 Support & Resistance</h4>
+          <p class="text-gray-600 text-sm"><strong>Support:</strong> A price level where the stock tends to stop falling — think "floor."</p>
+          <p class="text-gray-600 text-sm mt-2"><strong>Resistance:</strong> A price level where the stock tends to stop rising — think "ceiling."</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">📈 Moving Averages</h4>
+          <p class="text-gray-600 text-sm">The average price over a specific period (e.g., 50-day or 200-day). When price is above the moving average = uptrend. Below = downtrend.</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">📉 RSI (Relative Strength Index)</h4>
+          <p class="text-gray-600 text-sm">Measures whether a stock is "overbought" (RSI above 70) or "oversold" (RSI below 30). Helps identify potential reversals.</p>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+          <h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">📊 Volume</h4>
+          <p class="text-gray-600 text-sm">The number of shares traded. High volume on price moves confirms the trend. Low volume might signal a weak move.</p>
+        </div>
+      </div>
+      <div class="bg-yellow-50 rounded-xl p-5 border border-yellow-100">
+        <h5 class="font-semibold text-yellow-900 mb-2">⚠️ Important Note</h5>
+        <p class="text-yellow-800 text-sm">Technical analysis works best when combined with fundamental analysis. Past price patterns don't guarantee future results.</p>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-magnifying-glass-chart', color: '#06b6d4', bgColor: 'rgba(6,182,212,0.15)',
+    title: "Fundamental Analysis Explained",
+    desc: "How to evaluate a company's true value through its financials and business model.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Fundamental analysis evaluates a company's true value by examining its business, finances, and economic environment.</p>
+      <div class="space-y-4">
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm"><h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">🏢 Business Model</h4><p class="text-gray-600 text-sm">How does the company make money? What products/services does it sell? A clear, defensible business model is a good sign.</p></div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm"><h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">📊 Financial Statements</h4><p class="text-gray-600 text-sm">Three key documents: <strong>Income Statement</strong> (revenue & profit), <strong>Balance Sheet</strong> (assets & liabilities), and <strong>Cash Flow Statement</strong> (where money comes from and goes).</p></div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm"><h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">🏰 Competitive Advantage (Moat)</h4><p class="text-gray-600 text-sm">Does the company have something competitors can't easily copy? Brand strength, network effects, cost advantages, or patents.</p></div>
+        <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm"><h4 class="font-bold text-lg mb-2" style="color: var(--gray-900);">💰 Valuation</h4><p class="text-gray-600 text-sm">Is the stock cheap or expensive relative to its earnings, growth, and assets? Even great companies can be bad investments if you overpay.</p></div>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-clock', color: '#ec4899', bgColor: 'rgba(236,72,153,0.15)',
+    title: "Long-term vs Short-term Investing",
+    desc: "Understanding different investment time horizons and strategies.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Your time horizon is one of the most important factors in investing:</p>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-green-50 rounded-xl p-6 border border-green-100">
+          <h4 class="font-bold text-lg text-green-900 mb-4">🌳 Long-term (5+ years)</h4>
+          <ul class="text-green-800 text-sm space-y-2">
+            <li>• Focus on company fundamentals and growth</li>
+            <li>• Ride out market volatility</li>
+            <li>• Benefits from compounding returns</li>
+            <li>• Lower transaction costs</li>
+            <li>• Historically ~10% annual returns</li>
+          </ul>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-6 border border-blue-100">
+          <h4 class="font-bold text-lg text-blue-900 mb-4">⚡ Short-term (days to months)</h4>
+          <ul class="text-blue-800 text-sm space-y-2">
+            <li>• Focus on price momentum</li>
+            <li>• Higher potential returns but higher risk</li>
+            <li>• Requires more time and skill</li>
+            <li>• Higher transaction costs</li>
+            <li>• Most retail traders underperform</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-yellow-50 rounded-xl p-5 border border-yellow-100">
+        <h5 class="font-semibold text-yellow-900 mb-2">✅ Recommendation for Beginners</h5>
+        <p class="text-yellow-800 text-sm">Start with a long-term approach. Invest in quality companies you understand, hold through ups and downs, and let compounding work for you.</p>
+      </div>
+    </div>`
+  },
+  {
+    icon: 'fa-triangle-exclamation', color: '#6366f1', bgColor: 'rgba(99,102,241,0.15)',
+    title: "Common Investing Mistakes",
+    desc: "Avoid the most frequent pitfalls that hurt investor returns.",
+    content: `<div class="space-y-6">
+      <p class="text-gray-600 leading-relaxed">Even experienced investors make mistakes. Here are the most common ones to avoid:</p>
+      <div class="space-y-4">
+        <div class="bg-red-50 rounded-xl p-5 border border-red-100"><h4 class="font-bold text-red-900 mb-2">1. 🎭 Emotional Trading</h4><p class="text-red-800 text-sm">Buying when everyone is excited (FOMO) and selling when everyone is scared. This is the #1 reason investors underperform.</p></div>
+        <div class="bg-red-50 rounded-xl p-5 border border-red-100"><h4 class="font-bold text-red-900 mb-2">2. 🎯 Not Diversifying</h4><p class="text-red-800 text-sm">Putting all your money in one stock or sector. Spread your investments across different companies and industries.</p></div>
+        <div class="bg-red-50 rounded-xl p-5 border border-red-100"><h4 class="font-bold text-red-900 mb-2">3. ⏰ Trying to Time the Market</h4><p class="text-red-800 text-sm">No one consistently predicts market tops and bottoms. Missing just the 10 best days can cut returns in half. Stay invested.</p></div>
+        <div class="bg-red-50 rounded-xl p-5 border border-red-100"><h4 class="font-bold text-red-900 mb-2">4. 📱 Following Social Media Tips</h4><p class="text-red-800 text-sm">Stock tips from Reddit, Twitter, or YouTube are not research. Always verify information and do your own analysis.</p></div>
+        <div class="bg-red-50 rounded-xl p-5 border border-red-100"><h4 class="font-bold text-red-900 mb-2">5. 💸 Investing Money You Need Soon</h4><p class="text-red-800 text-sm">Never invest money you'll need within 3-5 years. Keep an emergency fund separate from your investments.</p></div>
+      </div>
+    </div>`
+  }
+];
+
+let currentReportData = null;
+let highlightedAutocompleteIndex = -1;
+
+function updateFreeCounter() {
+  var counter = document.getElementById('freeCounter');
+  counter.textContent = 'Live data';
+  counter.style.background = 'rgba(16,185,129,0.2)';
+  counter.style.color = 'var(--success)';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function renderAutocomplete(results) {
+  var dropdown = document.getElementById('autocompleteDropdown');
+  highlightedAutocompleteIndex = -1;
+  if (results.length > 0) {
+    dropdown.innerHTML = results.slice(0, 8).map(function(s, i) {
+      return '<div class="autocomplete-item" data-ticker="' + escapeHtml(s.ticker) + '" data-index="' + i + '">' +
+        '<div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm" style="background: linear-gradient(135deg, var(--gray-900), var(--blue)); color: white;">' + escapeHtml(s.ticker.substring(0, 2)) + '</div>' +
+        '<div><div class="ticker">' + escapeHtml(s.ticker) + '</div><div class="name">' + escapeHtml(s.name) + ' • ' + escapeHtml(s.exchange) + '</div></div>' +
+      '</div>';
+    }).join('');
+    dropdown.querySelectorAll('.autocomplete-item').forEach(function(item) {
+      item.addEventListener('mousedown', function(e) {
+        e.preventDefault();
+        selectStock(this.getAttribute('data-ticker'));
+      });
+    });
+    dropdown.classList.add('show');
+  } else {
+    dropdown.innerHTML = '<div class="autocomplete-item"><span class="text-gray-400 text-sm">No results found. Try another ticker.</span></div>';
+    dropdown.classList.add('show');
+  }
+}
+
+var searchDebounceTimer = null;
+function handleStockInput(value) {
+  var dropdown = document.getElementById('autocompleteDropdown');
+  if (value.length < 1) { dropdown.classList.remove('show'); return; }
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(function() {
+    fetch('/api/search?q=' + encodeURIComponent(value))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        // Ignore stale responses if the input has since changed
+        if (document.getElementById('stockInput').value.trim() !== value.trim()) return;
+        renderAutocomplete(data.quotes || []);
+      })
+      .catch(function() {
+        // Offline fallback: local list
+        var filtered = STOCK_DATABASE.filter(function(s) {
+          return s.ticker.toLowerCase().includes(value.toLowerCase()) || s.name.toLowerCase().includes(value.toLowerCase());
+        });
+        renderAutocomplete(filtered);
+      });
+  }, 250);
+}
+
+function handleStockKeydown(e) {
+  const dropdown = document.getElementById('autocompleteDropdown');
+  const items = dropdown.querySelectorAll('.autocomplete-item[data-ticker]');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    highlightedAutocompleteIndex = Math.min(highlightedAutocompleteIndex + 1, items.length - 1);
+    updateHighlightedItem(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    highlightedAutocompleteIndex = Math.max(highlightedAutocompleteIndex - 1, 0);
+    updateHighlightedItem(items);
+  } else if (e.key === 'Enter' && highlightedAutocompleteIndex >= 0) {
+    e.preventDefault();
+    selectStock(items[highlightedAutocompleteIndex].getAttribute('data-ticker'));
+  } else if (e.key === 'Escape') {
+    dropdown.classList.remove('show');
+  }
+}
+
+function updateHighlightedItem(items) {
+  items.forEach(function(item, i) {
+    if (i === highlightedAutocompleteIndex) item.classList.add('highlighted');
+    else item.classList.remove('highlighted');
+  });
+}
+
+function selectStock(ticker) {
+  document.getElementById('stockInput').value = ticker;
+  document.getElementById('autocompleteDropdown').classList.remove('show');
+}
+
+function showAutocomplete() {
+  var value = document.getElementById('stockInput').value;
+  if (value.length > 0) handleStockInput(value);
+}
+
+function hideAutocomplete() {
+  document.getElementById('autocompleteDropdown').classList.remove('show');
+}
+
+function validateEmail(input) {
+  var error = document.getElementById('emailError');
+  var email = input.value.trim();
+  if (!email) { error.classList.add('hidden'); return true; }
+  var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!regex.test(email)) {
+    error.classList.remove('hidden');
+    error.querySelector('span').textContent = 'Please enter a valid email address';
+    return false;
+  }
+  error.classList.add('hidden');
+  return true;
+}
+
+function startAnalysis() {
+  var ticker = document.getElementById('stockInput').value.trim();
+  if (!ticker) { showToast('Please enter a stock name or ticker symbol', 'error'); document.getElementById('stockInput').focus(); return; }
+  if (!validateEmail(document.getElementById('emailInput'))) { showToast('Please enter a valid email address', 'error'); return; }
+  showLoading(ticker.toUpperCase());
+  runAnalysis(ticker);
+}
+
+var analysisStepTimers = [];
+function runAnalysis(ticker) {
+  var stepTexts = ['Fetching financial data...', 'Analyzing market sentiment...', 'Evaluating valuation metrics...', 'Generating research report...', 'Finalizing report...'];
+  analysisStepTimers.forEach(clearTimeout);
+  analysisStepTimers = [];
+  var completeStep = function(step) {
+    document.getElementById('step' + step + 'check').style.opacity = '1';
+    document.getElementById('step' + step + 'text').style.color = '#10b981';
+    document.getElementById('step' + step + 'text').textContent = stepTexts[step - 1].replace('...', ' ✓');
+    document.getElementById('progressCircle').style.strokeDashoffset = 283 - (step / 5) * 283;
+  };
+  // Animate the first four steps while the request is in flight
+  for (var i = 1; i <= 4; i++) {
+    (function(step) {
+      analysisStepTimers.push(setTimeout(function() { completeStep(step); }, step * 700));
+    })(i);
+  }
+  fetch('/api/analyze?ticker=' + encodeURIComponent(ticker))
+    .then(function(r) {
+      return r.json().then(function(data) {
+        if (!r.ok) throw new Error(data.error || 'Analysis failed');
+        return data;
+      });
+    })
+    .then(function(data) {
+      analysisStepTimers.forEach(clearTimeout);
+      for (var s = 1; s <= 5; s++) completeStep(s);
+      currentReportData = data;
+      setTimeout(function() {
+        hideLoading();
+        displayReport(data);
+        showToast('Live report for ' + data.ticker + ' generated', 'success');
+      }, 500);
+    })
+    .catch(function(err) {
+      analysisStepTimers.forEach(clearTimeout);
+      hideLoading();
+      var msg = err && err.message ? err.message : 'Analysis failed';
+      if (msg.indexOf('fetch') >= 0 || msg.indexOf('Failed to') >= 0) msg = 'Cannot reach the analysis server. Start it with "npm start" and open http://localhost:3000';
+      showToast(msg, 'error');
+    });
+}
+
+function showLoading(ticker) {
+  var overlay = document.getElementById('loadingOverlay');
+  overlay.style.display = 'flex';
+  document.getElementById('loadingTitle').textContent = 'Analyzing ' + ticker;
+  for (var i = 1; i <= 5; i++) {
+    document.getElementById('step' + i + 'check').style.opacity = '0';
+    document.getElementById('step' + i + 'text').style.color = '';
+    var stepTexts = ['Fetching financial data...', 'Analyzing market sentiment...', 'Evaluating valuation metrics...', 'Generating research report...', 'Preparing email delivery...'];
+    document.getElementById('step' + i + 'text').textContent = stepTexts[i - 1];
+  }
+  document.getElementById('progressCircle').style.strokeDashoffset = 283;
+  document.getElementById('analyzeBtnText').classList.add('hidden');
+  document.getElementById('analyzeBtnLoading').classList.remove('hidden');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').style.display = 'none';
+  document.getElementById('analyzeBtnText').classList.remove('hidden');
+  document.getElementById('analyzeBtnLoading').classList.add('hidden');
+}
+
+var priceChart = null;
+
+function renderPriceChart(points) {
+  var card = document.getElementById('priceChartCard');
+  if (!points || points.length < 2 || typeof Chart === 'undefined') {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  var sym = (currentReportData && currentReportData.currencySymbol) || '$';
+  var labels = points.map(function(p) { return p.d; });
+  var upDay = points.map(function(p, i) { return i === 0 ? true : p.c >= points[i - 1].c; });
+  var maxVol = Math.max.apply(null, points.map(function(p) { return p.v || 0; })) || 1;
+  var ctx = document.getElementById('priceChartCanvas').getContext('2d');
+  var gradient = ctx.createLinearGradient(0, 0, 0, 320);
+  gradient.addColorStop(0, 'rgba(212,168,67,0.25)');
+  gradient.addColorStop(1, 'rgba(212,168,67,0)');
+  if (priceChart) priceChart.destroy();
+  priceChart = new Chart(ctx, {
+    data: {
+      labels: labels,
+      datasets: [
+        { type: 'line', label: 'Price', data: points.map(function(p) { return p.c; }), borderColor: '#d4a843', backgroundColor: gradient, fill: true, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: '#d4a843', tension: 0.15, yAxisID: 'y', order: 1 },
+        { type: 'line', label: '50-day MA', data: points.map(function(p) { return p.s50; }), borderColor: '#2563eb', borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.15, yAxisID: 'y', order: 2, spanGaps: false },
+        { type: 'line', label: '200-day MA', data: points.map(function(p) { return p.s200; }), borderColor: '#64748b', borderWidth: 1.5, borderDash: [2, 3], pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0.15, yAxisID: 'y', order: 3, spanGaps: false },
+        { type: 'bar', label: 'Volume', data: points.map(function(p) { return p.v || 0; }), backgroundColor: upDay.map(function(u) { return u ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'; }), yAxisID: 'yVol', order: 4, barPercentage: 0.9, categoryPercentage: 1.0 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 400 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, labels: { boxWidth: 18, boxHeight: 2, font: { size: 11 }, color: '#64748b', filter: function(item) { return item.text !== 'Volume'; } } },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.92)',
+          titleFont: { size: 12 },
+          bodyFont: { size: 12 },
+          padding: 10,
+          callbacks: {
+            label: function(c) {
+              if (c.dataset.label === 'Volume') {
+                var v = c.parsed.y;
+                return 'Volume: ' + (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v);
+              }
+              if (c.parsed.y == null) return null;
+              return c.dataset.label + ': ' + sym + c.parsed.y.toFixed(2);
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0, font: { size: 10 }, color: '#94a3b8' } },
+        y: { position: 'right', grid: { color: 'rgba(226,232,240,0.6)' }, ticks: { font: { size: 10 }, color: '#94a3b8', callback: function(v) { return sym + (v >= 1000 ? v.toLocaleString() : v); } } },
+        yVol: { display: false, max: maxVol * 4, min: 0 }
+      }
+    }
+  });
+}
+
+function setChartRange(days, btn) {
+  document.querySelectorAll('#chartRangeBtns .chart-range-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  var h = (currentReportData && currentReportData.history) || [];
+  renderPriceChart(days > 0 ? h.slice(-days) : h);
+}
+
+function displayReport(data) {
+  document.getElementById('reportTicker').textContent = data.ticker;
+  document.getElementById('reportTitle').textContent = data.name;
+  var priceStr = (data.currencySymbol || '$') + (typeof data.price === 'number' ? data.price.toFixed(2) : data.price);
+  document.getElementById('reportSubtitle').textContent = data.exchange + ' • ' + data.sector + ' • ' + priceStr + (data.marketCap && data.marketCap !== 'N/A' ? ' • Mkt Cap ' + data.marketCap : '');
+  var badge = document.getElementById('reportRatingBadge');
+  badge.textContent = data.rating;
+  badge.className = 'px-4 py-2 rounded-lg font-bold text-sm ' + (
+    data.rating === 'BUY' ? 'rating-buy' : data.rating === 'HOLD' ? 'rating-hold' : data.rating === 'SELL' ? 'rating-sell' : 'rating-notrade'
+  );
+  document.getElementById('reportConfidence').textContent = data.confidence + '%';
+  document.getElementById('reportConfidenceBar').style.width = data.confidence + '%';
+  document.getElementById('reportTimeHorizon').textContent = data.timeHorizon;
+  document.getElementById('reportRisk').textContent = data.riskLevel;
+  document.getElementById('reportProfile').textContent = data.profile;
+  document.getElementById('execSummary').textContent = data.executiveSummary;
+  document.getElementById('companyOverview').textContent = data.companyOverview;
+  document.getElementById('businessModel').textContent = data.businessModel;
+  document.getElementById('industryAnalysis').textContent = data.industryAnalysis;
+  document.getElementById('financialAnalysis').innerHTML = '<p class="text-gray-600 leading-relaxed">' + data.financialAnalysis + '</p>';
+  document.getElementById('keyRatios').innerHTML = data.keyRatios.map(function(r) {
+    var statusClass = (r.status === 'good' || r.status === 'strong' || r.status === 'excellent' || r.status === 'positive' || r.status === 'healthy' || r.status === 'low') ? 'bg-green-100 text-green-700' : (r.status === 'moderate' || r.status === 'fair') ? 'bg-yellow-100 text-yellow-700' : (r.status === 'n/a') ? 'bg-gray-100 text-gray-500' : 'bg-red-100 text-red-700';
+    return '<div class="p-4 rounded-xl" style="background: var(--gray-50);"><p class="text-xs text-gray-500 mb-1">' + r.label + '</p><p class="text-lg font-bold" style="color: var(--gray-900);">' + r.value + '</p><span class="text-xs px-2 py-0.5 rounded-full ' + statusClass + '">' + r.status + '</span></div>';
+  }).join('');
+  document.getElementById('revenueTrend').textContent = data.revenueTrend;
+  document.getElementById('valuationMetrics').innerHTML = data.valuationMetrics.map(function(m) {
+    return '<div class="p-4 rounded-xl" style="background: var(--gray-50);"><p class="text-xs text-gray-500 mb-1">' + m.label + '</p><p class="text-lg font-bold" style="color: var(--gray-900);">' + m.value + '</p><p class="text-xs text-gray-400 mt-1">' + m.benchmark + '</p></div>';
+  }).join('');
+  document.getElementById('fairValue').textContent = data.fairValue;
+  document.getElementById('marketSentiment').textContent = data.marketSentiment;
+  document.getElementById('technicalAnalysis').textContent = data.technicalAnalysis;
+  document.getElementById('supportResistance').innerHTML = data.supportResistance.map(function(s) {
+    var strengthClass = s.strength === 'Strong' ? 'bg-red-100 text-red-700' : s.strength === 'Moderate' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600';
+    var isCurrent = s.type === 'Current Price';
+    return '<div class="flex items-center justify-between py-2 border-b border-gray-100"><span class="text-sm ' + (isCurrent ? 'font-bold' : 'text-gray-500') + '" style="' + (isCurrent ? 'color: var(--accent);' : '') + '">' + s.type + '</span><span class="text-sm font-medium" style="color: var(--gray-900);">' + s.value + '</span><span class="text-xs px-2 py-0.5 rounded-full ' + strengthClass + '">' + s.strength + '</span></div>';
+  }).join('');
+  document.getElementById('techIndicators').innerHTML = data.techIndicators.map(function(t) {
+    var signalClass = (t.signal.indexOf('Buy') >= 0 || t.signal.indexOf('Bullish') >= 0 || t.signal.indexOf('Above') >= 0 || t.signal.indexOf('Bounce') >= 0) ? 'bg-green-100 text-green-700' : (t.signal.indexOf('Sell') >= 0 || t.signal.indexOf('Bearish') >= 0 || t.signal.indexOf('Below') >= 0 || t.signal.indexOf('Overbought') >= 0) ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
+    return '<div class="flex items-center justify-between py-2 border-b border-gray-100"><span class="text-sm font-medium" style="color: var(--gray-900);">' + t.name + '</span><span class="text-sm" style="color: var(--gray-600);">' + t.value + '</span><span class="text-xs px-2 py-0.5 rounded-full ' + signalClass + '">' + t.signal + '</span></div>';
+  }).join('');
+  document.getElementById('riskAnalysis').textContent = data.riskAnalysis;
+  document.getElementById('macroFactors').textContent = data.macroFactors;
+  document.getElementById('keyRisks').innerHTML = data.keyRisks.map(function(r) {
+    var riskClass = r.level === 'High' ? 'border-red-400 bg-red-50' : r.level === 'Medium' ? 'border-yellow-400 bg-yellow-50' : 'border-green-400 bg-green-50';
+    var levelClass = r.level === 'High' ? 'bg-red-100 text-red-700' : r.level === 'Medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700';
+    return '<div class="p-4 rounded-xl border-l-4 ' + riskClass + '"><div class="flex items-center justify-between mb-2"><h5 class="font-semibold" style="color: var(--gray-900);">' + r.risk + '</h5><span class="text-xs px-2 py-0.5 rounded-full ' + levelClass + '">' + r.level + '</span></div><p class="text-sm text-gray-600">' + r.desc + '</p></div>';
+  }).join('');
+  document.getElementById('bullCase').textContent = data.bullCase;
+  document.getElementById('bearCase').textContent = data.bearCase;
+  document.getElementById('growthOpportunities').textContent = data.growthOpportunities;
+  document.getElementById('competitivePosition').textContent = data.competitivePosition;
+  document.getElementById('institutionalOwnership').textContent = data.institutionalOwnership;
+  document.getElementById('investmentThesis').textContent = data.investmentThesis;
+  switchReportTab('executive');
+  document.getElementById('reportModal').classList.remove('is-hidden');
+  document.body.style.overflow = 'hidden';
+  var defaultBtn = document.querySelector('#chartRangeBtns .chart-range-btn[data-range="0"]');
+  if (defaultBtn) setChartRange(0, defaultBtn);
+}
+
+function switchReportTab(tabName) {
+  var contents = document.querySelectorAll('.report-tab-content');
+  for (var i = 0; i < contents.length; i++) contents[i].style.display = 'none';
+  document.getElementById('tab-' + tabName).style.display = 'block';
+  var tabs = document.querySelectorAll('#reportTabs .report-tab');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.remove('active');
+    if (tabs[i].getAttribute('data-tab') === tabName) tabs[i].classList.add('active');
+  }
+}
+
+function closeReportModal() {
+  document.getElementById('reportModal').classList.add('is-hidden');
+  document.body.style.overflow = '';
+}
+
+function closeLearningModal() {
+  document.getElementById('learningModal').classList.add('is-hidden');
+  document.body.style.overflow = '';
+}
+
+function downloadReport() {
+  if (!currentReportData) { showToast('Generate a report first', 'error'); return; }
+  var d = currentReportData;
+  var esc = escapeHtml;
+  var section = function(title, body) { return '<h2>' + esc(title) + '</h2><p>' + esc(body || '') + '</p>'; };
+  var table = function(rows) {
+    return '<table><tbody>' + rows.map(function(r) {
+      return '<tr>' + r.map(function(c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+  };
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(d.ticker) + ' — StockMind AI Report</title>' +
+    '<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;color:#1e293b;line-height:1.6}h1{border-bottom:3px solid #d4a843;padding-bottom:.5rem}h2{color:#0f172a;margin-top:2rem;border-left:4px solid #d4a843;padding-left:.75rem}table{border-collapse:collapse;width:100%;margin:1rem 0}td{border:1px solid #e2e8f0;padding:.5rem .75rem;font-size:.9rem}.badge{display:inline-block;padding:.25rem 1rem;border-radius:.5rem;font-weight:700;color:#fff;background:' + (d.rating === 'BUY' ? '#10b981' : d.rating === 'SELL' ? '#ef4444' : '#f59e0b') + '}.meta{color:#64748b;font-size:.9rem}</style></head><body>' +
+    '<h1>' + esc(d.name) + ' (' + esc(d.ticker) + ')</h1>' +
+    '<p class="meta">' + esc(d.exchange) + ' • ' + esc(d.sector) + ' • Generated ' + new Date(d.generatedAt || Date.now()).toLocaleString() + '</p>' +
+    '<p><span class="badge">' + esc(d.rating) + '</span> &nbsp; Confidence: ' + esc(d.confidence) + '% • Risk: ' + esc(d.riskLevel) + ' • Horizon: ' + esc(d.timeHorizon) + ' • Profile: ' + esc(d.profile) + '</p>' +
+    (priceChart ? '<h2>Price Chart</h2><img src="' + priceChart.toBase64Image() + '" alt="Price chart" style="max-width:100%">' : '') +
+    section('Executive Summary', d.executiveSummary) +
+    section('Company Overview', d.companyOverview) +
+    section('Business Model', d.businessModel) +
+    section('Industry Analysis', d.industryAnalysis) +
+    section('Financial Analysis', d.financialAnalysis) +
+    '<h2>Key Ratios</h2>' + table(d.keyRatios.map(function(r) { return [r.label, r.value, r.status]; })) +
+    section('Revenue & Earnings Trend', d.revenueTrend) +
+    '<h2>Valuation Metrics</h2>' + table(d.valuationMetrics.map(function(m) { return [m.label, m.value, m.benchmark]; })) +
+    section('Fair Value Assessment', d.fairValue) +
+    section('Market Sentiment', d.marketSentiment) +
+    section('Technical Analysis', d.technicalAnalysis) +
+    '<h2>Support & Resistance</h2>' + table(d.supportResistance.map(function(s) { return [s.type, s.value, s.strength]; })) +
+    '<h2>Technical Indicators</h2>' + table(d.techIndicators.map(function(t) { return [t.name, t.value, t.signal]; })) +
+    section('Risk Analysis', d.riskAnalysis) +
+    section('Macroeconomic Factors', d.macroFactors) +
+    '<h2>Key Risks</h2>' + table(d.keyRisks.map(function(r) { return [r.risk, r.level, r.desc]; })) +
+    section('Bull Case', d.bullCase) +
+    section('Bear Case', d.bearCase) +
+    section('Growth Opportunities', d.growthOpportunities) +
+    section('Competitive Positioning', d.competitivePosition) +
+    section('Institutional Ownership', d.institutionalOwnership) +
+    section('Investment Thesis', d.investmentThesis) +
+    '<p class="meta">Automated analysis of public market data. Not personalized financial advice.</p>' +
+    '</body></html>';
+  var blob = new Blob([html], { type: 'text/html' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = d.ticker + '_StockMind_Report.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Report downloaded — open it and print to PDF if needed', 'success');
+}
+
+function shareReport() {
+  if (navigator.share) {
+    navigator.share({ title: 'StockMind AI Research Report', text: 'Check out this AI-generated research report for ' + (currentReportData ? currentReportData.ticker : 'this stock'), url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(window.location.href);
+    showToast('Link copied to clipboard!', 'success');
+  }
+}
+
+function openLearningModal(index) {
+  var article = LEARNING_CONTENT[index];
+  document.getElementById('learningModalTitle').textContent = article.title;
+  document.getElementById('learningModalBody').innerHTML = article.content;
+  document.getElementById('learningModal').classList.remove('is-hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function showToast(message, type) {
+  type = type || 'info';
+  var container = document.getElementById('toastContainer');
+  var toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  var icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+  toast.innerHTML = '<i class="fas ' + icons[type] + '"></i><span>' + message + '</span>';
+  container.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(100px)';
+    toast.style.transition = 'all 0.4s ease';
+    setTimeout(function() { toast.remove(); }, 400);
+  }, 4000);
+}
+
+function scrollToResearch() {
+  document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(function() { document.getElementById('stockInput').focus(); }, 800);
+}
+
+function toggleMobileNav() {
+  var nav = document.getElementById('mobileNav');
+  var hamburger = document.querySelector('.hamburger');
+  if (nav.classList.contains('open')) { nav.classList.remove('open'); hamburger.classList.remove('active'); }
+  else { nav.classList.add('open'); hamburger.classList.add('active'); }
+}
+
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.querySelector('.hamburger').classList.remove('active');
+}
+
+window.addEventListener('scroll', function() {
+  var navbar = document.getElementById('navbar');
+  if (window.scrollY > 50) {
+    navbar.style.background = 'rgba(255,255,255,0.95)';
+    navbar.style.backdropFilter = 'blur(20px)';
+    navbar.style.boxShadow = '0 1px 20px rgba(0,0,0,0.08)';
+  } else {
+    navbar.style.background = 'transparent';
+    navbar.style.backdropFilter = 'none';
+    navbar.style.boxShadow = 'none';
+  }
+});
+
+var revealObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+function initParticles() {
+  var canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  function resize() { canvas.width = canvas.parentElement.offsetWidth; canvas.height = canvas.parentElement.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  var particles = [];
+  for (var i = 0; i < 50; i++) {
+    particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, size: Math.random() * 2 + 1, opacity: Math.random() * 0.5 + 0.1 });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(212, 168, 67, ' + p.opacity + ')'; ctx.fill();
+      for (var j = i + 1; j < particles.length; j++) {
+        var dx = particles[j].x - p.x; var dy = particles[j].y - p.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(212, 168, 67, ' + (0.1 * (1 - dist / 150)) + ')';
+          ctx.lineWidth = 0.5; ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+function initMiniChart() {
+  var container = document.getElementById('heroMiniChart');
+  if (!container) return;
+  for (var i = 0; i < 20; i++) {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    var height = 10 + Math.random() * 30;
+    bar.style.height = height + 'px';
+    bar.style.background = Math.random() > 0.3 ? 'rgba(16,185,129,0.6)' : 'rgba(239,68,68,0.4)';
+    container.appendChild(bar);
+  }
+}
+
+function buildLearningCards() {
+  var grid = document.getElementById('learningGrid');
+  LEARNING_CONTENT.forEach(function(article, index) {
+    var card = document.createElement('div');
+    card.className = 'learning-card reveal';
+    card.setAttribute('data-index', index);
+    card.innerHTML =
+      '<div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: linear-gradient(135deg, ' + article.bgColor + ', ' + article.bgColor.replace('0.15', '0.05') + ');">' +
+        '<i class="fas ' + article.icon + ' text-xl" style="color: ' + article.color + ';"></i>' +
+      '</div>' +
+      '<h3 class="font-bold text-lg mb-2" style="color: var(--gray-900);">' + article.title + '</h3>' +
+      '<p class="text-sm text-gray-500">' + article.desc + '</p>' +
+      '<div class="mt-4 flex items-center gap-2 text-sm" style="color: var(--accent);"><span>Read more</span><i class="fas fa-arrow-right text-xs"></i></div>';
+    card.addEventListener('click', function() { openLearningModal(index); });
+    grid.appendChild(card);
+    revealObserver.observe(card);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  updateFreeCounter();
+  initParticles();
+  initMiniChart();
+  buildLearningCards();
+
+  document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+  document.querySelectorAll('#chartRangeBtns .chart-range-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setChartRange(parseInt(this.getAttribute('data-range'), 10), this);
+    });
+  });
+
+  document.querySelectorAll('#reportTabs .report-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      switchReportTab(this.getAttribute('data-tab'));
+    });
+  });
+
+  document.getElementById('closeReportBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    closeReportModal();
+  });
+  document.getElementById('closeLearningBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    closeLearningModal();
+  });
+
+  document.getElementById('reportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeReportModal();
+  });
+  document.getElementById('learningModal').addEventListener('click', function(e) {
+    if (e.target === this) closeLearningModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      if (!document.getElementById('reportModal').classList.contains('is-hidden')) closeReportModal();
+      if (!document.getElementById('learningModal').classList.contains('is-hidden')) closeLearningModal();
+    }
+  });
+});
+</script>
+</body>
+</html>
